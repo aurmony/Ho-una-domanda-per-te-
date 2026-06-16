@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Una domanda per te 🪂</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --lake-blue:#4F94B8;
+    --deep-navy:#163A4D;
+    --sun-yellow:#FFC857;
+    --coral:#F2785C;
+    --cream:#FFF8EC;
+    --blush:#F7B8D2;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;font-family:'Quicksand',sans-serif;overflow:hidden;}
+
+  .screen{
+    position:fixed; inset:0;
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:28px;
+    padding:24px;
+    text-align:center;
+    background-repeat:repeat;
+  }
+  .screen.active{display:flex; animation:fadeScreen .5s ease;}
+  @keyframes fadeScreen{from{opacity:0} to{opacity:1}}
+
+  .card{
+    background:rgba(255,248,236,0.9);
+    border-radius:28px;
+    padding:40px 32px;
+    max-width:480px;
+    width:100%;
+    box-shadow:0 12px 40px rgba(0,0,0,0.15);
+  }
+
+  .question{
+    font-family:'Pacifico',cursive;
+    font-size:clamp(26px,6vw,40px);
+    color:var(--deep-navy);
+    margin:0 0 30px 0;
+    line-height:1.35;
+  }
+
+  .button-row{
+    display:flex;
+    gap:18px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+
+  .btn{
+    font-family:'Quicksand',sans-serif;
+    font-weight:700;
+    font-size:19px;
+    padding:14px 38px;
+    border-radius:999px;
+    border:none;
+    cursor:pointer;
+    box-shadow:0 6px 16px rgba(0,0,0,0.15);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:focus-visible{outline:3px solid var(--deep-navy); outline-offset:3px;}
+  .btn-yes{background:var(--sun-yellow); color:var(--deep-navy);}
+  .btn-yes:hover{transform:translateY(-2px) scale(1.04);}
+  .btn-no{background:#ffffff; color:var(--coral); border:2px solid var(--coral);}
+  .btn-no.roaming{
+    position:fixed; z-index:999;
+    transition:top .35s cubic-bezier(.34,1.56,.64,1), left .35s cubic-bezier(.34,1.56,.64,1), transform .25s ease;
+  }
+
+  /* ---- backgrounds: stilizzati a tema ---- */
+  .bg-flowers{
+    background-color:#FFF8EC;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cg fill='%23F7B8D2'%3E%3Ccircle cx='50' cy='28' r='9'/%3E%3Ccircle cx='34' cy='44' r='9'/%3E%3Ccircle cx='66' cy='44' r='9'/%3E%3Ccircle cx='40' cy='62' r='9'/%3E%3Ccircle cx='60' cy='62' r='9'/%3E%3C/g%3E%3Ccircle cx='50' cy='46' r='7' fill='%23FFC857'/%3E%3Cellipse cx='50' cy='82' rx='4' ry='11' fill='%23BEE3C2' opacity='0.6'/%3E%3C/svg%3E");
+    background-size:110px 110px;
+  }
+  .bg-boats{
+    background-color:#DCEEF5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpolygon points='40,18 40,55 66,55' fill='%23FFFFFF' stroke='%23163A4D' stroke-width='2'/%3E%3Cpolygon points='40,55 70,63 30,63' fill='%23F2785C'/%3E%3Cline x1='40' y1='16' x2='40' y2='58' stroke='%23163A4D' stroke-width='2'/%3E%3C/svg%3E");
+    background-size:120px 120px;
+  }
+  .bg-cucumbers{
+    background-color:#EFF6E2;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110'%3E%3Crect x='40' y='15' width='16' height='55' rx='8' fill='%238FBF6B' transform='rotate(20 48 42)'/%3E%3Crect x='44' y='20' width='4' height='45' rx='2' fill='%23C7E3A8' opacity='0.7' transform='rotate(20 48 42)'/%3E%3C/svg%3E");
+    background-size:100px 100px;
+  }
+  .bg-shirts{
+    background-color:#E7EEF5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110'%3E%3Cg fill='%234F94B8'%3E%3Cpath d='M45,20 l10,-8 10,8 -4,8 -6,-4 -6,4 Z'/%3E%3Crect x='38' y='28' width='34' height='40' rx='4'/%3E%3Cpolygon points='38,28 25,34 30,46 38,40'/%3E%3Cpolygon points='72,28 85,34 80,46 72,40'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:110px 110px;
+  }
+  .bg-champagne{
+    background-color:#FBF1DC;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Cpath d='M30,15 q10,15 0,28 l3,0 q10,-13 0,-28 Z' fill='none' stroke='%23D9A441' stroke-width='2'/%3E%3Cline x1='33' y1='43' x2='33' y2='60' stroke='%23D9A441' stroke-width='2'/%3E%3Cline x1='24' y1='62' x2='42' y2='62' stroke='%23D9A441' stroke-width='2'/%3E%3Ccircle cx='28' cy='20' r='1.4' fill='%23D9A441'/%3E%3Ccircle cx='33' cy='16' r='1.2' fill='%23D9A441'/%3E%3Cg transform='translate(75,28)' fill='%23F2A65A'%3E%3Cpath d='M0,20 q5,-22 10,-22 q5,0 10,22 q-10,8 -20,0 Z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:130px 130px;
+  }
+  .bg-final{
+    background:linear-gradient(180deg,#BFE3F2 0%,#E9F6F0 55%,#2F6E8E 100%);
+  }
+
+  /* ---- scena finale ---- */
+  .scene-wrap{width:100%; max-width:640px;}
+  .scene{width:100%; height:auto; display:block;}
+
+  .reveal{
+    opacity:0;
+    transform:translateY(20px);
+    max-width:480px;
+    background:rgba(255,248,236,0.92);
+    border-radius:24px;
+    padding:26px 28px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.18);
+  }
+  .reveal.go{animation:fadeUp .8s ease-out 4.2s forwards;}
+  @keyframes fadeUp{to{opacity:1; transform:translateY(0);}}
+  .reveal-title{font-family:'Pacifico',cursive; font-size:26px; color:var(--deep-navy); margin:0 0 8px;}
+  .reveal-sub{margin:0 0 10px; font-weight:700; color:var(--deep-navy);}
+  .reveal-details{margin:0; font-size:15px; color:#3c5b6b;}
+
+  .rig{}
+  .rig.go .arrive-target{animation:arrive 3.4s ease-out forwards;}
+  @keyframes arrive{from{transform:translateX(-900px);} to{transform:translateX(0);}}
+
+  .boat-bob{animation:bob 2.2s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);}}
+
+  .canopy{transform-box:fill-box; transform-origin:50% 0%;}
+  .rig.go .canopy1{animation:sway 3s ease-in-out infinite;}
+  .rig.go .canopy2{animation:sway 3.4s ease-in-out infinite reverse;}
+  @keyframes sway{0%,100%{transform:rotate(-4deg);} 50%{transform:rotate(4deg);}}
+
+  .banner{opacity:0; transform-box:fill-box; transform-origin:center;}
+  .rig.go .banner{animation:bannerIn .8s ease-out 3.1s forwards;}
+  @keyframes bannerIn{from{opacity:0; transform:scale(.7) translateY(10px);} to{opacity:1; transform:scale(1) translateY(0);}}
+
+  .cloud1{animation:driftL 22s ease-in-out infinite;}
+  .cloud2{animation:driftR 26s ease-in-out infinite;}
+  @keyframes driftL{0%,100%{transform:translateX(0);} 50%{transform:translateX(25px);}}
+  @keyframes driftR{0%,100%{transform:translateX(0);} 50%{transform:translateX(-25px);}}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<!-- SCHERMATA 1 -->
+<div id="screen0" class="screen bg-flowers active">
+  <div class="card">
+    <p class="question">Sei pronto per una nuova<br>avventura con me?</p>
+    <div class="button-row">
+      <button class="btn btn-yes">Sì</button>
+      <button class="btn btn-no">No</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCHERMATA 2 -->
+<div id="screen1" class="screen bg-boats">
+  <div class="card">
+    <p class="question">Ma davvero?</p>
+    <div class="button-row">
+      <button class="btn btn-yes">Sì</button>
+      <button class="btn btn-no">No</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCHERMATA 3 -->
+<div id="screen2" class="screen bg-cucumbers">
+  <div class="card">
+    <p class="question">Sicuro sicuro?</p>
+    <div class="button-row">
+      <button class="btn btn-yes">Sì</button>
+      <button class="btn btn-no">No</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCHERMATA 4 -->
+<div id="screen3" class="screen bg-shirts">
+  <div class="card">
+    <p class="question">Non ti vedo convinto</p>
+    <div class="button-row">
+      <button class="btn btn-yes">Sì</button>
+      <button class="btn btn-no">No</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCHERMATA 5 -->
+<div id="screen4" class="screen bg-champagne">
+  <div class="card">
+    <p class="question">Non si torna indietro!</p>
+    <div class="button-row">
+      <button class="btn btn-yes">Sì</button>
+      <button class="btn btn-no">No</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCHERMATA FINALE: animazione -->
+<div id="screen5" class="screen bg-final">
+  <div class="scene-wrap">
+    <svg class="scene" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#BFE3F2"/>
+          <stop offset="100%" stop-color="#E9F6F0"/>
+        </linearGradient>
+        <linearGradient id="lakeGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#5BA8C9"/>
+          <stop offset="100%" stop-color="#2F6E8E"/>
+        </linearGradient>
+      </defs>
+
+      <rect x="0" y="0" width="1000" height="380" fill="url(#skyGrad)"/>
+      <rect x="0" y="370" width="1000" height="230" fill="url(#lakeGrad)"/>
+
+      <polygon points="0,380 150,260 300,380" fill="#9FB8C8" opacity="0.55"/>
+      <polygon points="200,380 380,230 560,380" fill="#82A4B8" opacity="0.5"/>
+      <polygon points="500,380 700,250 900,380" fill="#9FB8C8" opacity="0.55"/>
+      <polygon points="750,380 880,290 1000,380" fill="#82A4B8" opacity="0.45"/>
+
+      <g class="cloud1" fill="#ffffff" opacity="0.85">
+        <ellipse cx="150" cy="90" rx="55" ry="22"/>
+        <ellipse cx="190" cy="78" rx="40" ry="18"/>
+        <ellipse cx="110" cy="80" rx="35" ry="16"/>
+      </g>
+      <g class="cloud2" fill="#ffffff" opacity="0.75">
+        <ellipse cx="780" cy="60" rx="60" ry="24"/>
+        <ellipse cx="830" cy="50" rx="38" ry="16"/>
+      </g>
+
+      <g stroke="#ffffff" stroke-opacity="0.25" stroke-width="3" fill="none">
+        <path d="M0,430 q40,-10 80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0"/>
+        <path d="M0,480 q40,-8 80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0"/>
+        <path d="M0,530 q40,-6 80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0"/>
+      </g>
+
+      <g class="rig">
+        <g class="arrive-target">
+
+          <line x1="520" y1="415" x2="300" y2="170" stroke="#E8E8E8" stroke-width="2.5"/>
+          <line x1="520" y1="415" x2="395" y2="130" stroke="#E8E8E8" stroke-width="2.5"/>
+
+          <!-- canopy 2 (dietro) -->
+          <g class="canopy canopy2">
+            <path d="M345,130 q50,-55 100,0 q-50,25 -100,0 Z" fill="#F2785C"/>
+            <path d="M345,130 q50,-55 100,0" fill="none" stroke="#163A4D" stroke-width="2"/>
+            <line x1="350" y1="132" x2="362" y2="178" stroke="#163A4D" stroke-width="1.6"/>
+            <line x1="440" y1="132" x2="428" y2="178" stroke="#163A4D" stroke-width="1.6"/>
+            <line x1="395" y1="120" x2="395" y2="178" stroke="#163A4D" stroke-width="1.6"/>
+            <g transform="translate(372,178) scale(0.85)">
+              <ellipse cx="20" cy="22" rx="20" ry="16" fill="#FFF8EC"/>
+              <circle cx="36" cy="10" r="10" fill="#FFF8EC"/>
+              <polygon points="44,8 54,11 44,15" fill="#FFC857"/>
+              <path d="M30,2 q3,-7 7,0 q3,-6 6,1" fill="#F2785C"/>
+              <ellipse cx="10" cy="26" rx="9" ry="6" fill="#F4E3C8"/>
+              <line x1="14" y1="38" x2="11" y2="48" stroke="#FFC857" stroke-width="2"/>
+              <line x1="26" y1="38" x2="29" y2="48" stroke="#FFC857" stroke-width="2"/>
+            </g>
+          </g>
+
+          <!-- canopy 1 (davanti, con striscione) -->
+          <g class="canopy canopy1">
+            <path d="M250,170 q60,-65 120,0 q-60,28 -120,0 Z" fill="#FFC857"/>
+            <path d="M250,170 q60,-65 120,0" fill="none" stroke="#163A4D" stroke-width="2"/>
+            <path d="M280,172 q30,12 60,0" fill="none" stroke="#163A4D" stroke-width="1.4" opacity="0.5"/>
+            <line x1="256" y1="172" x2="270" y2="225" stroke="#163A4D" stroke-width="1.6"/>
+            <line x1="364" y1="172" x2="350" y2="225" stroke="#163A4D" stroke-width="1.6"/>
+            <line x1="310" y1="160" x2="310" y2="225" stroke="#163A4D" stroke-width="1.6"/>
+            <g transform="translate(280,225)">
+              <ellipse cx="20" cy="22" rx="22" ry="17" fill="#FFFFFF"/>
+              <circle cx="38" cy="9" r="11" fill="#FFFFFF"/>
+              <polygon points="47,7 58,10 47,15" fill="#FFC857"/>
+              <path d="M31,0 q3,-8 7,0 q3,-7 6,1" fill="#F2785C"/>
+              <circle cx="41" cy="6" r="1.6" fill="#163A4D"/>
+              <ellipse cx="8" cy="27" rx="10" ry="7" fill="#F4E3C8"/>
+              <line x1="13" y1="39" x2="10" y2="50" stroke="#FFC857" stroke-width="2.4"/>
+              <line x1="27" y1="39" x2="30" y2="50" stroke="#FFC857" stroke-width="2.4"/>
+            </g>
+
+            <g class="banner">
+              <path d="M150,250 h150 l-14,22 14,22 h-150 l14,-22 Z" fill="#FFFFFF" stroke="#163A4D" stroke-width="2"/>
+              <text x="225" y="280" text-anchor="middle" font-family="Pacifico, cursive" font-size="26" fill="#F2785C">Vola con me!</text>
+            </g>
+          </g>
+
+          <!-- barca -->
+          <g class="boat-bob">
+            <path d="M500,430 q60,-10 120,0 l-10,25 q-50,8 -100,0 Z" fill="#FFC857" stroke="#163A4D" stroke-width="2"/>
+            <rect x="540" y="405" width="36" height="22" rx="4" fill="#FFFFFF" stroke="#163A4D" stroke-width="1.6"/>
+            <line x1="558" y1="405" x2="558" y2="380" stroke="#163A4D" stroke-width="2"/>
+            <path d="M558,382 l22,8 -22,8 Z" fill="#F2785C"/>
+          </g>
+
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="reveal">
+    <p class="reveal-title">È un sì! 🎉🪂</p>
+    <p class="reveal-sub">Ti porto a fare parasailing sul Lago di Garda!</p>
+    <p class="reveal-details">📅 [METTI QUI DATA E ORA] · 📍 [METTI QUI IL LUOGO/PUNTO D'INCONTRO]</p>
+  </div>
+</div>
+
+<script>
+  const order = ['screen0','screen1','screen2','screen3','screen4','screen5'];
+  let idx = 0;
+
+  function showScreen(i){
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const target = document.getElementById(order[i]);
+    target.classList.add('active');
+    idx = i;
+    if(order[i] === 'screen5'){
+      const rig = target.querySelector('.rig');
+      const reveal = target.querySelector('.reveal');
+      // forza il riavvio dell'animazione ogni volta che si entra in questa schermata
+      rig.classList.remove('go'); reveal.classList.remove('go');
+      void rig.offsetWidth;
+      rig.classList.add('go'); reveal.classList.add('go');
+    }
+  }
+
+  document.querySelectorAll('.btn-yes').forEach(btn=>{
+    btn.addEventListener('click', ()=> showScreen(Math.min(idx+1, order.length-1)));
+  });
+
+  document.querySelectorAll('.btn-no').forEach(btn=>{
+    btn.dataset.scale = 1;
+    const dodge = (e)=>{
+      e.preventDefault();
+      const scale = Math.max(0.55, parseFloat(btn.dataset.scale) - 0.07);
+      btn.dataset.scale = scale;
+      btn.classList.add('roaming');
+      const margin = 50;
+      const maxLeft = window.innerWidth - 130;
+      const maxTop = window.innerHeight - 70;
+      const left = margin + Math.random() * Math.max(10, (maxLeft - margin));
+      const top = margin + Math.random() * Math.max(10, (maxTop - margin));
+      btn.style.left = left + 'px';
+      btn.style.top = top + 'px';
+      btn.style.transform = `scale(${scale}) rotate(${Math.random()*30-15}deg)`;
+    };
+    btn.addEventListener('click', dodge);
+    btn.addEventListener('touchstart', dodge, {passive:false});
+  });
+
+  showScreen(0);
+</script>
+</body>
+</html>
